@@ -55,7 +55,6 @@ const createField = Joi.object({
     .required(),
   openTime: time.required(),
   closeTime: time.required(),
-  token: Joi.string(),
 });
 
 const updateField = Joi.object({

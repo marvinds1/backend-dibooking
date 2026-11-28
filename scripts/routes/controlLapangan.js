@@ -96,7 +96,7 @@ router.post(
   requireRole('Pemilik Lapangan'),
   validate(schemas.createField),
   asyncHandler(async (req, res) => {
-    const { token, ...data } = req.body;
+    const data = req.body;
     if (data.openTime >= data.closeTime) throw new HttpError(400, 'openTime must be before closeTime');
     const lapangan = await insertWithUniqueId(Lapangan, () => ({
       ...data,

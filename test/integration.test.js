@@ -29,7 +29,7 @@ test('booking flow is safe under concurrent requests', { skip }, async (t) => {
   const call = async (method, path, body, token) => {
     const res = await fetch(base + path, {
       method,
-      headers: { 'content-type': 'application/json', ...(token && { authorization: token }) },
+      headers: { 'content-type': 'application/json', ...(token && { authorization: `Bearer ${token}` }) },
       body: body && JSON.stringify(body),
     });
     return { status: res.status, body: await res.json().catch(() => null) };
@@ -44,6 +44,9 @@ test('booking flow is safe under concurrent requests', { skip }, async (t) => {
   const owner = await signup('owner@example.com', 'Pemilik Lapangan');
   const renter = await signup('renter@example.com', 'Penyewa');
   const renter2 = await signup('renter2@example.com', 'Penyewa');
+
+  const rawHeader = await fetch(`${base}/api/detail/profile`, { headers: { authorization: owner } });
+  assert.strictEqual(rawHeader.status, 401, 'non-Bearer token must be rejected');
 
   const field = await call('POST', '/api/lapangan/add', {
     title: 'Lapangan Uji', typeField: 'Futsal', imageSrc: 'https://example.com/a.jpg',
