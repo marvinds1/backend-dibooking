@@ -6,7 +6,7 @@ Originally built in 2023; refactored in 2026 to harden security and make the boo
 
 ## Stack
 
-Node.js 20+, Express 4, MongoDB (Mongoose 8), JWT (access + rotating refresh token), Joi, Helmet, express-rate-limit. Deployable to Vercel (serverless) or as a long-running Node process.
+Node.js 22+, Express 5, MongoDB (Mongoose 9), JWT (access + rotating refresh token), Joi, Helmet, express-rate-limit. Deployable to Vercel (serverless) or as a long-running Node process.
 
 ## Booking lifecycle
 
@@ -28,7 +28,7 @@ Every transition is a single conditional update (`findOneAndUpdate({ status: <ex
 | DELETE | `/api/user/logout` | cookie | Revoke the current refresh token |
 | GET / PUT / DELETE | `/api/detail/profile`, `/update`, `/delete` | ✔ | Own profile |
 | PUT | `/api/detail/topup` | ✔ | Add balance (demo only, no payment gateway) |
-| GET | `/api/lapangan`, `/api/lapangan/:id`, `/api/lapangan/detail/:id` | – | Browse fields, reviews, rating breakdown |
+| GET | `/api/lapangan`, `/api/lapangan/:id`, `/api/lapangan/detail/:id`, `/api/lapangan/detailManager` | – | Browse fields, reviews, rating breakdown |
 | POST / PUT | `/api/lapangan/add`, `/api/lapangan/update/:id` | owner | Manage own fields |
 | GET | `/api/lapangan/rekap` | owner | Own field list |
 | POST | `/api/pemesanan/add` | ✔ | Book a slot (`tanggal: "Monday, November 24"`, `jam: "08:00 - 10:00"`) |
@@ -36,7 +36,8 @@ Every transition is a single conditional update (`findOneAndUpdate({ status: <ex
 | PUT | `/api/pemesanan/terima/:id` | owner | Accept a paid booking (credits owner) |
 | PUT | `/api/pemesanan/cancel/:id` | renter / owner | Cancel (refund if paid) |
 | GET | `/api/pemesanan/pesanans` | ✔ | Own booking history |
-| GET | `/api/pemesanan/rekap` | owner | Bookings waiting for confirmation |
+| GET / DELETE | `/api/pemesanan`, `/api/pemesanan/delete/:id` | ✔ | List / delete bookings (see `scripts/routes/controlPesanan.js` for the exact rules) |
+| GET | `/api/pemesanan/rekap`, `/api/pemesanan/rekap/:id` | owner | Bookings waiting for confirmation |
 | POST | `/api/review/add` | ✔ | Review a field |
 | GET | `/api/internal/cron/update-status` | `CRON_SECRET` | Mark finished bookings as `Selesai` |
 | GET | `/healthz` | – | Liveness probe |
@@ -82,7 +83,7 @@ npm run dev                   # http://localhost:8000
 ```
 
 ```bash
-npm test                      # unit tests
+npm test                      # unit tests (integration tests are skipped without TEST_MONGODB_URI)
 docker run -d --rm -p 27017:27017 --name mongo mongo:7
 TEST_MONGODB_URI=mongodb://127.0.0.1:27017/dibooking_test npm test   # + integration tests
 npm run lint
