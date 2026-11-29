@@ -89,7 +89,7 @@ TEST_MONGODB_URI=mongodb://127.0.0.1:27017/dibooking_test npm test   # + integra
 npm run lint
 ```
 
-On Vercel, set the same env vars plus `CRON_SECRET`; `vercel.json` schedules the status-update cron hourly.
+On Vercel, set the same env vars plus `CRON_SECRET`; `vercel.json` schedules the status-update cron daily at 17:00 UTC (00:00 WIB), the most frequent schedule allowed on the Vercel Hobby plan; the long-running Node process still runs it every 10 minutes.
 
 ## Known limitations
 
